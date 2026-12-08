@@ -23,9 +23,23 @@ TEXT_AREA = (175, 85, 730, 420)
 # 注意：110 时左右只剩约 15px 余量，而 draw_text 只在「放不下这个矩形」时才继续缩字号——
 # 4+1 折行本身仍然放得下，所以它不会帮忙救回来。换一台中文字体更宽的机器（或 Linux 上的
 # 回退字体）有可能重新折成 4+1。那属于观感问题、不是错误；要卡死单行只能自己在代码里量。
+#
+# 换成幼圆（见 docs/adr/0005）后这档不用改：CJK 字形的前进宽度是 1em，
+# 「深度思考中」在 110px 上仍是 5×110=550，换成任何全角中文字体都一样。
 MAX_FONTSIZE = 110
 
 TEXT_FILL = "#27335d"
+
+# 字体用圆体（见 docs/adr/0005）：气泡是手绘的圆角描边，幼圆那种笔画末端带弧的
+# 字放进去比默认黑体更像气泡自带的字。
+# skia 只按**族名**去系统字体表里查，不认文件路径，所以这里列族名而不是字体文件：
+# 「幼圆」是 Windows 自带（SIMYOU.TTF）的族名，后两个是 macOS 的叫法，
+# 都不命中时退回 pil_utils 的默认黑体。
+FONT_FAMILIES = ["幼圆", "YouYuan", "Yuanti SC", "STYuanti"]
+# 幼圆只有 Regular，比要模仿的参考图细一截。用**同色描边**当假粗体：
+# draw_text 的描边宽 = round(font_size * stroke_ratio)，0.03 在 110px 上约 3px，
+# 落笔后字重接近参考图，笔画末端的圆弧也不会被描边改成方角。
+FONT_STROKE_RATIO = 0.03
 
 # ---------------------------------------------------------------------------
 # 短文本额外补一行 DeepSeek 风格的「已思考 （用时 x 秒） >」
@@ -72,8 +86,12 @@ _SUPERSAMPLE = 4
 
 
 def _text_width(text: str, font_size: int) -> float:
-    """量一段文字的宽度，用于把状态行各段拼成一行。"""
-    return Text2Image.from_text(text, font_size).longest_line
+    """量一段文字的宽度，用于把状态行各段拼成一行。
+
+    **必须**和下面 draw_text 用同一套 font_families：宽度是按字体算出来的，
+    换字体就换宽度，两边不一致会让「已思考」「（用时 x 秒）」和折角互相压在一起。
+    """
+    return Text2Image.from_text(text, font_size, font_families=FONT_FAMILIES).longest_line
 
 
 def _draw_atom(frame: BuildImage, cx: float, cy: float, size: float, fill: str) -> None:
@@ -144,10 +162,26 @@ def _reason_layer(seconds: int) -> BuildImage:
     x += REASON_ICON_SIZE + REASON_GAP_ICON_LABEL
 
     # xy 只传 2 个元素时，draw_text 用 font_size 定死字号，不参与区域缩放
-    layer.draw_text((x, top), label, font_size=REASON_FONT_SIZE, fill=REASON_LABEL_FILL)
+    layer.draw_text(
+        (x, top),
+        label,
+        font_size=REASON_FONT_SIZE,
+        fill=REASON_LABEL_FILL,
+        font_families=FONT_FAMILIES,
+        stroke_ratio=FONT_STROKE_RATIO,
+        stroke_fill=REASON_LABEL_FILL,
+    )
     x += w_label + REASON_GAP_LABEL_TIME
 
-    layer.draw_text((x, top), time_part, font_size=REASON_FONT_SIZE, fill=REASON_TIME_FILL)
+    layer.draw_text(
+        (x, top),
+        time_part,
+        font_size=REASON_FONT_SIZE,
+        fill=REASON_TIME_FILL,
+        font_families=FONT_FAMILIES,
+        stroke_ratio=FONT_STROKE_RATIO,
+        stroke_fill=REASON_TIME_FILL,
+    )
     x += w_time + REASON_GAP_TIME_CHEVRON
 
     _draw_chevron(layer, x, cy, REASON_CHEVRON_FILL)
@@ -166,6 +200,9 @@ def _text_kwargs(*, allow_wrap: bool) -> dict:
         allow_wrap=allow_wrap,
         lines_align="center",
         fill=TEXT_FILL,
+        font_families=FONT_FAMILIES,
+        stroke_ratio=FONT_STROKE_RATIO,
+        stroke_fill=TEXT_FILL,
     )
 
 
@@ -251,5 +288,5 @@ add_meme(
     keywords=["deepseek娘想", "deepseek想"],
     tags={"DeepSeek", "深度求索"},
     date_created=datetime(2026, 9, 13),
-    date_modified=datetime(2026, 9, 13),
+    date_modified=datetime(2026, 12, 7),
 )

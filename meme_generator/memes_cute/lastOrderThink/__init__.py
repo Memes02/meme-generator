@@ -33,6 +33,17 @@ TEXT_AREA = (120, 110, 740, 500)
 # 看起来像气泡自带的字。
 TEXT_FILL = "#5a3a1c"
 
+# 字体用圆体（见 docs/adr/0005）：气泡是手绘的圆角描边，幼圆那种笔画末端带弧的
+# 字放进去比默认黑体更像气泡自带的字。
+# skia 只按**族名**去系统字体表里查，不认文件路径，所以这里列族名而不是字体文件：
+# 「幼圆」是 Windows 自带（SIMYOU.TTF）的族名，后两个是 macOS 的叫法，
+# 都不命中时退回 pil_utils 的默认黑体。
+FONT_FAMILIES = ["幼圆", "YouYuan", "Yuanti SC", "STYuanti"]
+# 幼圆只有 Regular，比要模仿的参考图细一截。用**同色描边**当假粗体：
+# draw_text 的描边宽 = round(font_size * stroke_ratio)，0.03 在 140px 上约 4px，
+# 落笔后字重接近参考图，笔画末端的圆弧也不会被描边改成方角。
+FONT_STROKE_RATIO = 0.03
+
 
 class Model(MemeArgsModel):
     number: int = Field(0, description=help_text)
@@ -69,6 +80,9 @@ def last_order_think(images, texts: list[str], args: Model):
             allow_wrap=True,
             lines_align="center",
             fill=TEXT_FILL,
+            font_families=FONT_FAMILIES,
+            stroke_ratio=FONT_STROKE_RATIO,
+            stroke_fill=TEXT_FILL,
         )
     except ValueError:
         raise TextOverLength(text)
@@ -85,5 +99,5 @@ add_meme(
     keywords=["呆毛想", "小呆毛想"],
     tags={"米哈游", "小呆毛"},
     date_created=datetime(2026, 8, 23),
-    date_modified=datetime(2026, 12, 3),
+    date_modified=datetime(2026, 12, 7),
 )
