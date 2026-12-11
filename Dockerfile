@@ -52,6 +52,6 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev
 
 #  测试运行
-RUN uv run meme
+RUN uv run --no-sync meme
 
 CMD ["sh", "/app/start.sh"]
