@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.3.0](https://github.com/Memes02/meme-generator/compare/v0.2.0...v0.3.0) (2026-12-11)
+
+
+### ✨ 新功能
+
+* 同步 meme-demo 表情仓库 ([22f333c](https://github.com/Memes02/meme-generator/commit/22f333cd3a677173d0e454203278fc6431d1f56b))
+
+
+### 🐛 错误修复
+
+* 镜像启动复用已安装依赖 ([8ff408c](https://github.com/Memes02/meme-generator/commit/8ff408c01770382585bfb0d9d3799a8255778e23))
+
+
+### 🔧 其他更新
+
+* consolidate repository history ([cc477f7](https://github.com/Memes02/meme-generator/commit/cc477f7473620bb568edadc0b88b469fa5d37784))
+
+
+### 📦️ 构建系统
+
+* 优化工作流 ([5d494f6](https://github.com/Memes02/meme-generator/commit/5d494f63dff2492f85d74bd88566534c49921e80))
+
 ## [0.2.0](https://github.com/ClarityJS/meme-generator/compare/v0.1.1...v0.2.0) (2025-03-31)
 
 
