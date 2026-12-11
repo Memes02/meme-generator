@@ -14,6 +14,7 @@ repository = "https://github.com/CandriaJS/meme-generator"
 requires-python = ">=3.12"
 dependencies = [
 "httpx>=0.20.0,<1.0.0",
+"requests>=2.32.4,<3.0.0",
 "loguru>=0.6.0,<1.0.0",
 "pil-utils>=0.2.0",
 "Pillow>=10.0.0",
@@ -86,6 +87,7 @@ exclude = [
 [tool.poetry.dependencies]
 python = "^3.12"
 httpx = ">=0.20.0,<1.0.0"
+requests = ">=2.32.4,<3.0.0"
 loguru = ">=0.6.0,<1.0.0"
 pil-utils = "^0.2.0"
 Pillow = "^10.0.0"

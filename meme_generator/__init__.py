@@ -26,6 +26,7 @@ MEME_DIRS = [
     "memes_tudou",
     "memes_contrib",
     "memes_crazy_emoji",
+    "memes_demo",
 ]
 
 for dir_name in MEME_DIRS:

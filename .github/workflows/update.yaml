@@ -14,6 +14,7 @@ on:
       - "meme_generator/memes_tudou/**"
       - "meme_generator/memes_contrib/**"
       - "meme_generator/memes_crazy_emoji/**"
+      - "meme_generator/memes_demo/**"
   workflow_dispatch:
 
 concurrency: update-wiki
